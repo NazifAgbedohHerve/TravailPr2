@@ -1,0 +1,349 @@
+﻿<Window x:Class="TravailPr2.View.VuePrincipal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        
+        xmlns:vm="clr-namespace:TravailPr2.ViewModels"
+        Title="Classification KNN - Grains de blé"
+        Height="750" Width="1100"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Window.Resources>
+        <Style x:Key="BoutonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Background" Value="#2E86AB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+
+        <!-- MENU -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Fichier">
+                <MenuItem Header="Charger Train.csv" 
+                          Command="{Binding ChargerTrainCommand}">
+                    <MenuItem.Icon>
+                        <iconPacks:PackIconMaterial Kind="Upload"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="Charger Test.csv"
+                          Command="{Binding ChargerTestCommand}">
+                    <MenuItem.Icon>
+                        <iconPacks:PackIconMaterial Kind="Upload"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="Quitter" Click="MenuQuitter_Click">
+                    <MenuItem.Icon>
+                        <iconPacks:PackIconMaterial Kind="ExitToApp"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="Classification">
+                <MenuItem Header="Lancer la classification"
+                          Command="{Binding LancerClassificationCommand}">
+                    <MenuItem.Icon>
+                        <iconPacks:PackIconMaterial Kind="Play"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="Historique" Click="MenuHistorique_Click">
+                <MenuItem.Icon>
+                    <iconPacks:PackIconMaterial Kind="History"/>
+                </MenuItem.Icon>
+            </MenuItem>
+        </Menu>
+
+        <!-- BARRE DE STATUT -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Text="{Binding Statut}"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- CONTENU PRINCIPAL -->
+        <Grid Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- PANNEAU GAUCHE : Paramètres -->
+            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+
+                <!-- Chargement CSV -->
+                <GroupBox Header="📂 Données" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Button Command="{Binding ChargerTrainCommand}"
+                                Style="{StaticResource BoutonStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="Upload" 
+                                    VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Charger Train.csv"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding GrainsTrain.Count, 
+                            StringFormat='Train : {0} grains'}"
+                            Margin="5,0,0,5" FontSize="11" Foreground="Gray"/>
+
+                        <Button Command="{Binding ChargerTestCommand}"
+                                Style="{StaticResource BoutonStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="Upload"
+                                    VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Charger Test.csv"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding GrainsTest.Count, 
+                            StringFormat='Test : {0} grains'}"
+                            Margin="5,0,0,5" FontSize="11" Foreground="Gray"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Paramètres KNN -->
+                <GroupBox Header="⚙️ Paramètres KNN" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Label Content="Valeur de K :"/>
+                        <TextBox Text="{Binding K, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="5,0,5,8"/>
+
+                        <Label Content="Type de distance :"/>
+                        <ComboBox ItemsSource="{Binding TypesDeDistance}"
+                                  SelectedItem="{Binding DistanceSelectionnee}"
+                                  Margin="5,0,5,8"/>
+
+                        <Border Background="#F0F0F0" CornerRadius="4" Padding="8" Margin="5,0,5,5">
+                            <StackPanel>
+                                <TextBlock Text="{Binding K, StringFormat='K = {0}'}" 
+                                           FontWeight="Bold"/>
+                                <TextBlock Text="{Binding DistanceSelectionnee, 
+                                    StringFormat='Distance : {0}'}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Utilisateurs API -->
+                <GroupBox Header="👤 Auteur (API)" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Button Command="{Binding ChargerUtilisateursCommand}"
+                                Style="{StaticResource BoutonStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <iconPacks:PackIconMaterial Kind="AccountGroup"
+                                    VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="Charger utilisateurs"/>
+                            </StackPanel>
+                        </Button>
+                        <ComboBox ItemsSource="{Binding Utilisateurs}"
+                                  SelectedItem="{Binding UtilisateurSelectionne}"
+                                  DisplayMemberPath="NomComplet"
+                                  Margin="5,5,5,5"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Lancer -->
+                <Button Command="{Binding LancerClassificationCommand}"
+                        Style="{StaticResource BoutonStyle}"
+                        Background="#27AE60" FontSize="14" Height="45">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="Play"
+                            VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Lancer la classification"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Résultat -->
+                <Border Background="#EAF6FF" CornerRadius="6" 
+                        Padding="12" Margin="0,10,0,0"
+                        Visibility="{Binding Resultat, 
+                            Converter={StaticResource StringToVisibilityConverter}}">
+                    <TextBlock Text="{Binding Resultat}"
+                               FontSize="16" FontWeight="Bold"
+                               Foreground="#2E86AB"
+                               TextAlignment="Center"/>
+                </Border>
+
+            </StackPanel>
+
+            <!-- PANNEAU DROIT : DataGrids -->
+            <TabControl Grid.Column="1">
+                <TabItem Header="Données Train">
+                    <DataGrid ItemsSource="{Binding GrainsTrain}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              AlternatingRowBackground="#F9F9F9">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Classe" 
+                                Binding="{Binding Classe}" Width="80"/>
+                            <DataGridTextColumn Header="Aire" 
+                                Binding="{Binding Aire, StringFormat=F3}" Width="80"/>
+                            <DataGridTextColumn Header="Périmètre" 
+                                Binding="{Binding Perimetre, StringFormat=F3}" Width="80"/>
+                            <DataGridTextColumn Header="Compacité" 
+                                Binding="{Binding Compacite, StringFormat=F4}" Width="80"/>
+                            <DataGridTextColumn Header="Long. Noyau" 
+                                Binding="{Binding LongueurNoyau, StringFormat=F3}" Width="90"/>
+                            <DataGridTextColumn Header="Larg. Noyau" 
+                                Binding="{Binding LargeurNoyau, StringFormat=F3}" Width="90"/>
+                            <DataGridTextColumn Header="Coeff. Asym." 
+                                Binding="{Binding CoefficientAsymetrie, StringFormat=F3}" Width="90"/>
+                            <DataGridTextColumn Header="Long. Sillon" 
+                                Binding="{Binding LongueurSillon, StringFormat=F3}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+
+                <TabItem Header="Données Test">
+                    <DataGrid ItemsSource="{Binding GrainsTest}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              AlternatingRowBackground="#F9F9F9">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Classe" 
+                                Binding="{Binding Classe}" Width="80"/>
+                            <DataGridTextColumn Header="Aire" 
+                                Binding="{Binding Aire, StringFormat=F3}" Width="80"/>
+                            <DataGridTextColumn Header="Périmètre" 
+                                Binding="{Binding Perimetre, StringFormat=F3}" Width="80"/>
+                            <DataGridTextColumn Header="Compacité" 
+                                Binding="{Binding Compacite, StringFormat=F4}" Width="80"/>
+                            <DataGridTextColumn Header="Long. Noyau" 
+                                Binding="{Binding LongueurNoyau, StringFormat=F3}" Width="90"/>
+                            <DataGridTextColumn Header="Larg. Noyau" 
+                                Binding="{Binding LargeurNoyau, StringFormat=F3}" Width="90"/>
+                            <DataGridTextColumn Header="Coeff. Asym." 
+                                Binding="{Binding CoefficientAsymetrie, StringFormat=F3}" Width="90"/>
+                            <DataGridTextColumn Header="Long. Sillon" 
+                                Binding="{Binding LongueurSillon, StringFormat=F3}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </TabItem>
+
+                <TabItem Header="Matrice de confusion">
+                    <StackPanel Margin="20">
+
+                        <TextBlock Text="Matrice de confusion" 
+                   FontSize="16" FontWeight="Bold" 
+                   Margin="0,0,0,15"/>
+
+                        <!-- En-têtes colonnes -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="35"/>
+                                <RowDefinition Height="35"/>
+                                <RowDefinition Height="35"/>
+                                <RowDefinition Height="35"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Légende axes -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" 
+                       Text="Réel \ Prédit"
+                       FontWeight="Bold" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" 
+                       Text="Kama" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="0" Grid.Column="2" 
+                       Text="Rosa" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="0" Grid.Column="3" 
+                       Text="Canadian" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                            <!-- Ligne Kama -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" 
+                       Text="Kama" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Border Grid.Row="1" Grid.Column="1" Margin="3" CornerRadius="4"
+                    Background="#27AE60">
+                                <TextBlock Text="{Binding CellulesMatrice[0].Kama}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+                            <Border Grid.Row="1" Grid.Column="2" Margin="3" CornerRadius="4"
+                    Background="#E74C3C">
+                                <TextBlock Text="{Binding CellulesMatrice[0].Rosa}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+                            <Border Grid.Row="1" Grid.Column="3" Margin="3" CornerRadius="4"
+                    Background="#E74C3C">
+                                <TextBlock Text="{Binding CellulesMatrice[0].Canadian}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+
+                            <!-- Ligne Rosa -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" 
+                       Text="Rosa" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Border Grid.Row="2" Grid.Column="1" Margin="3" CornerRadius="4"
+                    Background="#E74C3C">
+                                <TextBlock Text="{Binding CellulesMatrice[1].Kama}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+                            <Border Grid.Row="2" Grid.Column="2" Margin="3" CornerRadius="4"
+                    Background="#27AE60">
+                                <TextBlock Text="{Binding CellulesMatrice[1].Rosa}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+                            <Border Grid.Row="2" Grid.Column="3" Margin="3" CornerRadius="4"
+                    Background="#E74C3C">
+                                <TextBlock Text="{Binding CellulesMatrice[1].Canadian}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+
+                            <!-- Ligne Canadian -->
+                            <TextBlock Grid.Row="3" Grid.Column="0" 
+                       Text="Canadian" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Border Grid.Row="3" Grid.Column="1" Margin="3" CornerRadius="4"
+                    Background="#E74C3C">
+                                <TextBlock Text="{Binding CellulesMatrice[2].Kama}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+                            <Border Grid.Row="3" Grid.Column="2" Margin="3" CornerRadius="4"
+                    Background="#E74C3C">
+                                <TextBlock Text="{Binding CellulesMatrice[2].Rosa}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+                            <Border Grid.Row="3" Grid.Column="3" Margin="3" CornerRadius="4"
+                    Background="#27AE60">
+                                <TextBlock Text="{Binding CellulesMatrice[2].Canadian}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           FontWeight="Bold" Foreground="White" FontSize="16"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Légende -->
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <Border Width="20" Height="20" Background="#27AE60" 
+                    CornerRadius="3" Margin="0,0,5,0"/>
+                            <TextBlock Text="Correct" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                            <Border Width="20" Height="20" Background="#E74C3C" 
+                    CornerRadius="3" Margin="0,0,5,0"/>
+                            <TextBlock Text="Erreur" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+
+        </Grid>
+    </DockPanel>
+</Window>
